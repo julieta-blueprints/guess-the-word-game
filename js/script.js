@@ -37,11 +37,12 @@ let word = "magnolia";
 
 // Array with all player's guesses 
 
-const guessedLetters = [];
+let guessedLetters = [];
 
 // Maximum number of guesses, changes over time
 
 let remainingGuesses = 8; 
+
 
 
 // Funtion that fetches word
@@ -52,48 +53,41 @@ const getWord = async function () {
     //console.log(data);
     const wordArray = words.split("\n"); 
     console.log(wordArray);
-
-    word = selectRandomWord(wordArray); 
+    const randomIndex = Math.floor(Math.random() * wordArray.length); // random mystery word machine 
+    word = wordArray[randomIndex].trim();
 
     createLetterPlaceholders(word);
 
 };
 
+// Call to trigger the game 
+
 getWord();
-
-
-// Function to select random word
-
-const selectRandomWord = function (wordArray){
-    const randomIndex = Math.floor(Math.random() * wordArray.length);
-    console.log(randomIndex);
-    const randomWord = wordArray[randomIndex];
-    console.log(randomWord);
-    return randomWord.trim();
-};
-
 
 
 //Function to add placeholders for each letter
 
-const createLetterPlaceholders = function(){ //solution code has given the function "word" as a parameter
+const createLetterPlaceholders = function(word){ //solution code has given the function "word" as a parameter
   
     const  placeholders = [];
 
     for (const letter of word){
         console.log(letter);
         placeholders.push("●");
-        wordInProgress.innerText = placeholders.join("");
         } 
+
+        wordInProgress.innerText = placeholders.join("");
     };
 
-    getWord();
+    //getWord();
 
 
  //Event listener for Guess! button
 
     guessButton.addEventListener("click", function(e){
         e.preventDefault();
+
+        // Capture the input 
         const letterOfChoice = letterInput.value; 
         console.log(letterOfChoice); 
 
@@ -101,22 +95,24 @@ const createLetterPlaceholders = function(){ //solution code has given the funct
 
         message.innerText = "";  //Empty the message paragraph 
 
-        //checkPlayersInput(letterOfChoice);  
+        //checkPlayersInput(letterOfChoice);  Not needed anymore 
+
+        // Capture the result of checking the input 
         const resultOfCheckPlayersInput = checkPlayersInput(letterOfChoice);
         console.log(resultOfCheckPlayersInput);
+
+        // If suitable we proceed 
 
         if (resultOfCheckPlayersInput){
 
             makeGuess(resultOfCheckPlayersInput);
 
         }
-
-       
     });
 
  // Function to check player's input
 
-    const checkPlayersInput = function (letterOfChoice){ // solution code simply used "input" as a parameter 
+    const checkPlayersInput = function (letterOfChoice){ // solution code simply used "input" as a parameter, just semantics 
         //Regular expression 
         const acceptedLetter = /[a-zA-Z]/; 
 
@@ -137,7 +133,7 @@ const createLetterPlaceholders = function(){ //solution code has given the funct
     };
 
 
-    // Function to capture input
+    // Function to evaluate valid input
 
     const makeGuess = function(letter){ // "accepts a letter as a parameter"–solution code replaces "letter" for "guess" as a parameter and then uses it directly to reassign the value. 
 
@@ -194,28 +190,32 @@ const createLetterPlaceholders = function(){ //solution code has given the funct
         wordInProgress.innerText = forSwapping.join("");
 
         checkIfPlayerWon();
+    
 
     };
 
      // Function to count the number of guesses remaining
 
-
-     const countRemainingGuesses = function (guess){ //guess input as parameter
+        const countRemainingGuesses = function (guess){ //guess input as parameter. Using guess makes it easier to handle within the template literal.
 
         const wordUpperCased = word.toUpperCase();
 
+        //If the guess is correct, validate player, if not let them know and subtract one guess. 
 
          if (wordUpperCased.includes(guess.toUpperCase())){
-            message.innerText = "The letter is in the mystery word!!!";
+            message.innerText = `The letter ${guess} is in the mystery word!!!`;
             
          } else {
-            message.innerText = "Sorry, the word doesn't contain this letter.";
+            message.innerText = `Sorry, the word doesn't have the letter ${guess}.`;
             remainingGuesses -= 1; 
          }
 
+         // Keeping track bit 
 
          if (remainingGuesses === 0 ){
-             message.innerText = `GAME OVER! The mystery word is ${word}.`;
+             message.innerHTML = `GAME OVER! The mystery word is <span class="highlight">${word}</span>.`; //Going above and beyond ;) Adding a span to the "message" paragragh is .innerHTML territory.
+             startOver();
+
          } else if (remainingGuesses === 1){
             remainingNum.innerText = "1";
          } else {
@@ -234,9 +234,45 @@ const createLetterPlaceholders = function(){ //solution code has given the funct
               message.classList.add("win");
               message.innerHTML = `<p class="highlight">You guessed correct the word! Congrats!</p>`;
 
+              startOver();
         }
         
     };
 
-   
+    // Function to hide guess button, and two other elements and prompt player to play again 
+
+    const startOver = function (){
+
+        guessButton.classList.add("hide");
+        remaining.classList.add("hide");
+        guessedLettersContainer.classList.add("hide");
+
+        
+        if (playAgain.classList.contains("hide")){
+            playAgain.classList.remove("hide");
+        }
+    
+    };
+
+
+    playAgain.addEventListener("click", function(){
+
+        message.classList.remove("win");
+        message.innerText = "";
+        guessedLettersContainer.innerHTML = "";
+        remainingGuesses = 8; 
+        guessedLetters = [];
+        remainingNum.innerText = "8";
+        guessButton.classList.remove("hide");
+        remaining.classList.remove("hide");
+        guessedLettersContainer.classList.remove("hide");
+        playAgain.classList.add("hide");
+
+        getWord();
+        
+
+    });
+    
+
+    
 
