@@ -112,7 +112,7 @@ const createLetterPlaceholders = function(word){ //solution code has given the f
 
  // Function to check player's input
 
-    const checkPlayersInput = function (letterOfChoice){ // solution code simply used "input" as a parameter, just semantics 
+    const checkPlayersInput = function (letterOfChoice){ // solution code simply used "input" as a parameter, just semantics same value
         //Regular expression 
         const acceptedLetter = /[a-zA-Z]/; 
 
@@ -135,8 +135,7 @@ const createLetterPlaceholders = function(word){ //solution code has given the f
 
     // Function to evaluate valid input
 
-    const makeGuess = function(letter){ // "accepts a letter as a parameter"–solution code replaces "letter" for "guess" as a parameter and then uses it directly to reassign the value. 
-
+    const makeGuess = function(letter){ // "accepts a letter as the value of the argument"
         const letterUpperCased = letter.toUpperCase();
 
        if (guessedLetters.includes(letterUpperCased)){
@@ -190,8 +189,6 @@ const createLetterPlaceholders = function(word){ //solution code has given the f
         wordInProgress.innerText = forSwapping.join("");
 
         checkIfPlayerWon();
-    
-
     };
 
      // Function to count the number of guesses remaining
@@ -239,20 +236,19 @@ const createLetterPlaceholders = function(word){ //solution code has given the f
         
     };
 
-    // Function to hide guess button, and two other elements and prompt player to play again 
+    // Function to hide guess button, and two other elements as well as to prompt player to play again 
 
     const startOver = function (){
 
         guessButton.classList.add("hide");
         remaining.classList.add("hide");
         guessedLettersContainer.classList.add("hide");
-
-        
-        if (playAgain.classList.contains("hide")){
-            playAgain.classList.remove("hide");
-        }
+        playAgain.classList.remove("hide");
     
     };
+
+
+    // Event listener to reset game and start over again 
 
 
     playAgain.addEventListener("click", function(){
